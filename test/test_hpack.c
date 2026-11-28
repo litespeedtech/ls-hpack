@@ -1756,6 +1756,59 @@ test_custom_allocators (void)
 
     rc = lshpack_enc_init_ex(&henc, &alloc);
     assert(rc == 0);
+    {
+        struct lsxpack_header xhdr;
+        unsigned char out[0x100], *end;
+        char name[] = "a";
+        unsigned i, nbits, mallocs, frees, nelem;
+        const unsigned initial_nbits = henc.hpe_nbits;
+
+        /* Insert distinct entries and exercise bucket growth. */
+        for (i = 0; i < 8; ++i)
+        {
+            name[0] = (char) ('a' + i);
+            lsxpack_header_set_ptr(&xhdr, name, 1, "v", 1);
+            nbits = henc.hpe_nbits;
+            mallocs = counts.ac_mallocs;
+            frees = counts.ac_frees;
+            end = lshpack_enc_encode(&henc, out, out + sizeof(out), &xhdr);
+            assert(end > out);
+            assert(henc.hpe_nelem == i + 1);
+            assert(counts.ac_mallocs == mallocs + 1
+                                        + (henc.hpe_nbits != nbits));
+            assert(counts.ac_frees == frees + (henc.hpe_nbits != nbits));
+        }
+        assert(henc.hpe_nbits > initial_nbits);
+
+        /* Evict some entries, leaving the rest for cleanup. */
+        nelem = henc.hpe_nelem;
+        frees = counts.ac_frees;
+        lshpack_enc_set_max_capacity(&henc, henc.hpe_cur_capacity / 2);
+        assert(henc.hpe_nelem > 0 && henc.hpe_nelem < nelem);
+        assert(counts.ac_frees == frees + nelem - henc.hpe_nelem);
+
+        mallocs = counts.ac_mallocs;
+        rc = lshpack_enc_use_hist(&henc, 1);
+        assert(rc == 0);
+        assert(counts.ac_mallocs == mallocs + 1);
+
+        mallocs = counts.ac_mallocs;
+        frees = counts.ac_frees;
+        lshpack_enc_set_max_capacity(&henc, 8192);
+        assert(counts.ac_mallocs == mallocs + 1);
+        assert(counts.ac_frees == frees + 1);
+
+        frees = counts.ac_frees;
+        rc = lshpack_enc_use_hist(&henc, 0);
+        assert(rc == 0);
+        assert(counts.ac_frees == frees + 1);
+
+        /* Also leave a history buffer for cleanup to release. */
+        mallocs = counts.ac_mallocs;
+        rc = lshpack_enc_use_hist(&henc, 1);
+        assert(rc == 0);
+        assert(counts.ac_mallocs == mallocs + 1);
+    }
     lshpack_enc_cleanup(&henc);
     assert(counts.ac_mallocs > 0 && counts.ac_frees == counts.ac_mallocs);
 
