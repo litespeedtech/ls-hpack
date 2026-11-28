@@ -1,0 +1,113 @@
+2026-11-28
+    - 2.4.0
+    - [API] Add lshpack_enc_init_ex() and lshpack_dec_init_ex() to supply
+      a custom allocator for each encoder or decoder (#32).  The existing
+      initializers use malloc and free.  Both public structs have grown.
+      Rebuild applications against the new headers.
+    - [FIX] Reject Huffman strings with more than seven bits of padding
+      in the fast decoder (#24, #27).
+    - [FIX] Avoid undefined behavior when decoding HPACK integers and
+      when adding the first entry to the decoder's dynamic table (#26).
+    - [BUILD] Support CMake 4 (#28) and add install rules for the library
+      and headers (#30).  LSHPACK_INSTALL defaults to ON for a top-level
+      build and OFF when included as a subdirectory.
+    - [BUILD] Bundle the queue header for Windows source builds and
+      installations (#29).
+    - [BUILD] Fix a switch fall-through warning on 32-bit platforms.
+
+2026-05-24
+    - 2.3.5
+    - [FIX] Preserve trailing whitespace in header names and accept empty
+      names again.  This corrects a regression in 2.3.3 (#22, #23).
+
+2025-02-12
+    - 2.3.4
+    - [BUILD] Fix switch fall-through annotations for MSVC and 32-bit
+      builds (#18, #19).  Fix use of the headers with Clang C++ modules.
+
+2023-12-19
+    - 2.3.3
+    - [FIX] Return a decoding error for truncated one-byte header fields
+      (#14, #17).
+    - [DECODER] Strip trailing whitespace from literal header names and
+      reject empty names.  Version 2.3.5 reverted this behavior.
+    - [BUILD] Fix builds on musl and on systems whose queue headers lack
+      STAILQ_FOREACH (#12, #13).
+
+2023-05-12
+    - 2.3.2
+    - [API] Use 32-bit offsets for names and values in lsxpack_header so
+      a header can start beyond the first 64 KiB of its buffer.
+
+2023-01-04
+    - 2.3.1
+    - [BUILD] Fix compilation with GCC versions before 4.6 (#11) and
+      address integer conversion warnings.
+
+2021-04-20
+    - 2.3.0
+    - [FIX] Evict entries after insertion to keep the decoder's dynamic
+      table within its maximum capacity.
+    - [BUILD] Use the native queue macros on OpenBSD.
+
+2020-06-06
+    - 2.2.1
+    - [FIX] Reuse the supplied HPACK static table index when looking up
+      a header name in the encoder.
+
+2020-05-28
+    - 2.2.0
+    - [API] Move HTTP/1.x output and hash calculation to compile-time
+      options LSHPACK_DEC_HTTP1X_OUTPUT and LSHPACK_DEC_CALC_HASH.
+    - [API] Update lsxpack_header to v206.  Store header names by offset
+      and track HPACK and QPACK static value matches separately.
+
+2020-04-15
+    - 2.1.1
+    - [FIX] Clear the value-match flag after a dynamic table match so the
+      same header can be passed to another encoder.
+    - [API] Add lsxpack_header_mark_val_changed() to invalidate cached
+      information when a header value changes.
+
+2020-03-29
+    - 2.1.0
+    - [API] Add decoder flags to calculate hashes of header names and
+      name/value pairs.  Extend lsxpack_header to chain fields with the
+      same name and to record QPACK indexes.
+    - [FIX] Correct static table index handling and account for the extra
+      output space needed for HTTP/1.x headers.
+
+2020-03-12
+    - 2.0.1
+    - [FIX] Avoid modifying the caller's header while checking its static
+      table index in a debug assertion.
+
+2020-03-11
+    - 2.0.0
+    - [API] Change the encoder and decoder interfaces to pass header
+      fields in struct lsxpack_header.
+
+2020-03-06
+    - 1.3.1
+    - [FIX] Allow an empty value to match a static table entry when
+      encoding a header.
+    - [BUILD] Move lshpack.c and lshpack.h to the top-level directory
+      and split the Huffman tables into huff-tables.h.
+
+2019-10-29
+    - 1.3.0
+    - [PERFORMANCE] Speed up Huffman encoding and decoding with large
+      lookup tables.  The MinSizeRel build omits the large tables.
+    - [FEATURE] Add optional encoder history to avoid indexing header
+      fields that do not repeat.  Remove the 64 KiB string length limit.
+    - [BUILD] Add Windows support and an option to build xxHash into
+      the library (#1, #6).
+
+2018-05-01
+    - 1.1
+    - [API] Remove a test-only field from the public encoder struct.
+    - Add license notices to the source files.
+
+2018-05-01
+    - 1.0
+    - Initial release of the LiteSpeed HPACK encoder and decoder.

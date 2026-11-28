@@ -1,0 +1,24 @@
+# Copyright (c) 2018 - 2026 LiteSpeed Technologies Inc.  See LICENSE.
+In addition to the LiteSpeed team, the following people contributed
+to the LiteSpeed HPACK Library.
+
+    - Lucas Rolff -- Source formatting
+    - Alex Pokotilo -- Bundled xxHash option and AddressSanitizer debug builds
+    - Glenn Strauss -- OpenBSD queue support and compiler portability fixes
+    - CandyMi -- CMake packaging feedback
+    - Evan Miller -- Build fix for GCC versions before 4.6
+    - michalbiesek -- musl build fix
+    - Sevan Janiyan -- Queue macro fallback for older systems
+    - Andrey Markoborodov -- Decoder error reporting for truncated input
+    - 冉朋 -- MSVC build fix
+    - afldl -- Report of trailing whitespace lost from header names
+    - Phong Nguyen -- Report of invalid Huffman padding in the fast decoder
+    - Asmod4n -- Undefined behavior fixes in the decoder
+    - Rui Chen -- Report of CMake install and policy compatibility issues
+    - fhgffy -- CMake 4 support
+    - Pavel Zwerschke -- CMake install rules and Windows header support
+    - Vizonex -- Custom allocator API and tests
+
+Thank you!
+
+We welcome contributions in any form -- patches, issues, pull requests.
