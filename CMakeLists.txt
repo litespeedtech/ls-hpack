@@ -44,11 +44,7 @@ IF (MSVC)
 ENDIF()
 
 IF (WIN32)
-    # lshpack.h includes lshpack_queue.h on Windows, which has no sys/queue.h
-    CONFIGURE_FILE(compat/queue/sys/queue.h
-        ${CMAKE_BINARY_DIR}/lshpack_queue.h COPYONLY)
-    INCLUDE_DIRECTORIES(${CMAKE_BINARY_DIR})
-    TARGET_INCLUDE_DIRECTORIES(ls-hpack INTERFACE "${CMAKE_BINARY_DIR}")
+    TARGET_INCLUDE_DIRECTORIES(ls-hpack INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
 ENDIF()
 
 IF (CMAKE_C_COMPILER_ID STREQUAL GNU
@@ -113,7 +109,10 @@ IF (LSHPACK_INSTALL)
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
     INSTALL(FILES lshpack.h lsxpack_header.h
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-    IF (NOT HAVE_SYS_QUEUE_H)
+    IF (WIN32)
+        INSTALL(FILES compat/queue/sys/queue.h
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} RENAME lshpack_queue.h)
+    ELSEIF (NOT HAVE_SYS_QUEUE_H)
         INSTALL(FILES compat/queue/sys/queue.h
             DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/sys)
     ENDIF()

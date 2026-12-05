@@ -26,7 +26,6 @@ SOFTWARE.
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/queue.h>
 
 #include "lshpack.h"
 #if LS_HPACK_EMIT_TEST_CODE
